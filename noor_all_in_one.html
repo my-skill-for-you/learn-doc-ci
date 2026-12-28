@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Noor Words</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#a9812f;--soft:#e9dcb8;--wash:#fbf7ec;--ink:#3d3526;--ok:#3f7d55;--no:#b4533f}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.6 'Nunito Sans',system-ui,sans-serif;text-align:center}
+header,main{max-width:680px;margin:auto;padding:16px}
+header{border-bottom:1px solid var(--soft)}
+header button{border:0;font:700 1.6rem Amiri,serif;color:var(--gold)}
+h1,h2{font-family:Amiri,serif;font-weight:400;margin:14px 0}
+button,input{font:inherit;color:var(--ink);background:#fff;border:1px solid var(--soft);border-radius:12px;padding:11px 18px}
+button{cursor:pointer;transition:background .25s,border-color .25s}
+button:hover{border-color:var(--gold);background:var(--wash)}
+:focus-visible{outline:2px solid var(--gold)}
+.gold{background:var(--gold);border-color:var(--gold);color:#fff}.gold:hover{background:#8f6c24}
+.parts{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.parts button{padding:18px}.parts small{display:block;color:#8a7d60}
+.parts .mix{grid-column:1/-1;background:var(--wash);border-color:var(--gold)}
+.ar{font-family:Amiri,serif;direction:rtl;font-size:2rem;line-height:1.8}
+.big{font-size:4rem;border:1px solid var(--soft);border-radius:160px 160px 16px 16px;padding:44px 12px 20px;margin:14px auto;max-width:360px}
+.words{list-style:none;padding:0}
+.words li{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--soft);padding:4px}
+.words .en{flex:1;text-align:left}.words .ar{min-width:110px;text-align:right}
+.words.hide .en{color:transparent;text-shadow:0 0 9px #3d352699}
+.on{background:var(--gold)!important;color:#fff!important}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.col{display:grid;gap:10px;align-content:start}.col button{min-height:68px}
+.opts{display:grid;gap:10px;max-width:360px;margin:auto}
+.good{border-color:var(--ok)!important;background:#eef7f0!important}.bad{border-color:var(--no)!important;background:#fbefec!important}
+.done{visibility:hidden}
+input{width:100%;max-width:360px;text-align:center}
+</style>
+</head>
+<body>
+<header><button data-do="home">Noor Words</button></header>
+<main id="view"></main>
+<script>
+const RAW = `مِن=from, of;اللّٰه=Allah;فِي=in;مَا=what / not;لَا=no, not;إِنَّ=indeed;الَّذِينَ=those who;إِلَى=to, towards;عَلَى=on, upon;قَالَ=he said
+كَانَ=was / he was;الَّذِي=the one who;رَبّ=Lord;أَنْ=that / to;لَمْ=did not;كُلّ=every, all;عَن=about, from;مَن=who / whoever;إِذَا=when, if;هُوَ=he
+يَوْم=day;قَوْم=people (of a tribe/nation);أَرْض=earth, land;السَّمَاوَات=the heavens;نَفْس=soul, self;آمَنَ=he believed;عَلِمَ=he knew;جَعَلَ=he made;قُلْ=say!;ثُمَّ=then
+أَوْ=or;بَيْن=between;بَعْد=after;قَبْل=before;مَعَ=with;عِندَ=at, near, with;كَفَرُوا=they disbelieved;نَار=fire;جَنَّة=paradise, garden;عَذَاب=punishment
+رَحْمَة=mercy;كِتَاب=book;آيَة=sign, verse;رَسُول=messenger;نَبِيّ=prophet;مُؤْمِن=believer;شَيْء=thing;حَقّ=truth, right;عَمِلَ=he did, worked;صَالِحَات=righteous deeds
+خَيْر=good;شَرّ=evil;دُون=besides, other than;وَلَد=child;أَهْل=people of, family;نَاس=people, mankind;مَلَائِكَة=angels;دُنْيَا=this world;آخِرَة=the hereafter;يَد=hand
+وَجْه=face;قَلْب=heart;عَيْن=eye;مَاء=water;لَيْل=night;نَهَار=daytime;شَمْس=sun;قَمَر=moon;مَال=wealth;أَمْر=matter, command
+هُدَى=guidance;سَبِيل=path, way;صِرَاط=straight path;ذِكْر=remembrance;عِلْم=knowledge;كَذَّبَ=he denied;أَخَذَ=he took;جَاءَ=he came;رَأَى=he saw;سَمِعَ=he heard
+أَتَى=he came / brought;خَلَقَ=he created;أَرْسَلَ=he sent;أَنزَلَ=he sent down;قَتَلَ=he killed;دَعَا=he called, prayed;تَابَ=he repented;صَلَاة=prayer;زَكَاة=zakah, charity;صَبْر=patience
+تَقْوَى=God-consciousness;ظَلَمَ=he wronged;فِرْعَوْن=Pharaoh;مُوسَى=Musa (Moses);إِبْرَاهِيم=Ibrahim (Abraham);غَفُور=Most Forgiving;رَحِيم=Most Merciful;عَلِيم=All-Knowing;عَزِيز=Almighty;حَكِيم=All-Wise`;
+const PARTS = RAW.split('\n').map((line, p) => line.split(';').map((w, i) => { const [ar, en] = w.split('='); return {id: p * 10 + i + 1, ar, en}; }));
+const ALL = PARTS.flat(), view = document.getElementById('view');
+let S = {learned: {}, best: {}};
+try { S = {...S, ...JSON.parse(localStorage.getItem('noor'))}; } catch {}
+const save = () => { try { localStorage.setItem('noor', JSON.stringify(S)); } catch {} };
+const mix = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const ar = w => `<span class="ar" lang="ar">${w.ar}</span>`;
+const btn = (label, act, cls = '') => `<button class="${cls}" data-do="${act}">${label}</button>`;
+
+// words that share a meaning must never be offered against each other
+const keys = en => {
+  const clean = s => s.toLowerCase().replace(/[!.’']/g, '').replace(/-/g, ' ').replace(/\s+/g, ' ').trim().replace(/^(he|the|to|a) /, '').replace('zakat', 'zakah');
+  const inside = en.match(/\((\w+)\)/);
+  return [en, ...en.replace(/\(.*\)/, '').split(/[,\/]/), inside ? inside[1] : ''].map(clean).filter(Boolean);
+};
+const clash = (a, b) => keys(a.en).some(k => keys(b.en).includes(k));
+
+let G;
+function home() {
+  G = null;
+  const score = k => S.best[k] != null ? `best ${S.best[k]}%` : 'not tested';
+  view.innerHTML = `<h1>Learn ten words, then test yourself</h1><p>${Object.keys(S.learned).length} of 100 marked as learned</p><div class="parts">${PARTS.map((p, i) =>
+    btn(`Part ${i + 1} <span class="ar">${p[0].ar}</span><small>words ${i * 10 + 1} to ${i * 10 + 10}, ${score('p' + i)}</small>`, 'study:' + i) +
+    ((i + 1) % 3 === 0 ? btn(`Mixed revision<small>parts ${i - 1} to ${i + 1}, ${score('m' + i)}</small>`, 'mix:' + i, 'mix') : '')).join('')}${btn(`Final revision<small>all 100 words, ${score('all')}</small>`, 'mix:all', 'mix')}</div>`;
+}
+
+function study(p) {
+  view.innerHTML = `<h2>Part ${p + 1}</h2><p>Read each word aloud. Hide the English to check your memory, and tick the ones you know.</p>
+  <div class="row">${btn('Hide English', 'hide')}</div><ul class="words">${PARTS[p].map(w => `<li>${btn(S.learned[w.id] ? '✓' : '○', 'tick:' + w.id, S.learned[w.id] ? 'on' : '')}<span class="en">${w.en}</span>${ar(w)}</li>`).join('')}</ul>
+  <div class="row">${btn('Test myself (all three games)', 'run:' + p + ':all', 'gold')}</div><div class="row">${btn('Choose', `run:${p}:choose`)}${btn('Match', `run:${p}:match`)}${btn('Fill up', `run:${p}:fill`)}</div>`;
+}
+
+const chunks = (a, kind) => a.length ? [{kind, words: a.slice(0, 5)}, ...chunks(a.slice(5), kind)] : [];
+function run(key, words, kind) {
+  let steps;
+  if (kind === 'all') steps = ['choose', 'match', 'fill'].flatMap(k => k === 'match' ? chunks(mix(words), k) : mix(words).map(w => ({kind: k, w})));
+  else if (kind === 'mixed') {
+    const s = mix(words);
+    steps = mix([...s.slice(0, 7).map(w => ({kind: 'choose', w})), ...s.slice(7, 14).map(w => ({kind: 'fill', w}))]).concat(chunks(s.slice(14, 19), 'match'));
+  } else steps = kind === 'match' ? chunks(mix(words), kind) : mix(words).map(w => ({kind, w}));
+  G = {key, kind, words, steps, i: 0, right: 0, total: 0};
+  step();
+}
+
+function step() {
+  if (G.i >= G.steps.length) return end();
+  const s = G.steps[G.i];
+  G.locked = false; G.pick = null;
+  const top = `<p>${G.i + 1} of ${G.steps.length}</p>`;
+  if (s.kind === 'match') {
+    G.left = s.words.length; G.missed = new Set();
+    view.innerHTML = top + `<h2>Match each word with its meaning</h2><div class="two"><div class="col">${mix(s.words).map(w => btn(w.en, 'en:' + w.id)).join('')}</div><div class="col">${mix(s.words).map(w => btn(ar(w), 'ar:' + w.id)).join('')}</div></div>`;
+    return;
+  }
+  let body;
+  if (s.kind === 'choose') {
+    const wrong = [];
+    for (const w of mix(ALL)) if (wrong.length < 3 && ![s.w, ...wrong].some(x => clash(x, w))) wrong.push(w);
+    body = `<h2>Choose the meaning</h2><div class="big">${ar(s.w)}</div><div class="opts">${mix([s.w, ...wrong]).map(w => btn(w.en, 'opt:' + w.id)).join('')}</div>`;
+  } else body = `<h2>Write the English meaning</h2><div class="big">${ar(s.w)}</div><input id="ans" autocomplete="off" autocapitalize="off" aria-label="English meaning"><div class="row">${btn('Check', 'check', 'gold')}</div>`;
+  view.innerHTML = top + body + '<p id="msg" role="status"></p>';
+  document.getElementById('ans')?.focus();
+}
+
+function judge(ok) {
+  const s = G.steps[G.i];
+  G.locked = true;
+  if (!s.again) { G.total++; if (ok) G.right++; }
+  if (!ok) G.steps.push({...s, again: true}); // missed words come back at the end
+  document.getElementById('msg').innerHTML = (ok ? 'MashaAllah, correct.' : `The meaning is <b>${s.w.en}</b>. It will come back.`) + `<div class="row">${btn('Next word', 'next', 'gold')}</div>`;
+  view.querySelector('[data-do=next]').focus();
+}
+
+function end() {
+  const pct = Math.round(G.right / G.total * 100);
+  if (G.kind === 'all' || G.kind === 'mixed') { S.best[G.key] = Math.max(pct, S.best[G.key] || 0); save(); }
+  view.innerHTML = `<div class="big">${pct}%</div><h2>${pct >= 80 ? 'MashaAllah, well done' : 'Keep going, one more round will help'}</h2><p>${G.right} of ${G.total} right on the first try</p><div class="row">${btn('Play again', 'again', 'gold')}${btn('All parts', 'home')}</div>`;
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-do]'); if (!b) return;
+  const [act, a, c] = b.dataset.do.split(':');
+  if (act === 'home') home();
+  if (act === 'study') { study(+a); scrollTo(0, 0); }
+  if (act === 'hide') b.textContent = view.querySelector('.words').classList.toggle('hide') ? 'Show English' : 'Hide English';
+  if (act === 'tick') { S.learned[a] ? delete S.learned[a] : S.learned[a] = 1; save(); b.classList.toggle('on'); b.textContent = S.learned[a] ? '✓' : '○'; }
+  if (act === 'run') run('p' + a, PARTS[+a], c);
+  if (act === 'mix') run(a === 'all' ? 'all' : 'm' + a, a === 'all' ? ALL : PARTS.slice(a - 2, +a + 1).flat(), 'mixed');
+  if (act === 'again') run(G.key, G.words, G.kind);
+  if (act === 'next') { G.i++; step(); }
+  if (act === 'opt' && !G.locked) {
+    const w = G.steps[G.i].w;
+    b.classList.add(+a === w.id ? 'good' : 'bad');
+    view.querySelector(`[data-do="opt:${w.id}"]`).classList.add('good');
+    judge(+a === w.id);
+  }
+  if (act === 'check' && !G.locked) {
+    const input = document.getElementById('ans');
+    if (!input.value.trim()) return;
+    const ok = keys(input.value).some(k => keys(G.steps[G.i].w.en).includes(k));
+    input.className = ok ? 'good' : 'bad';
+    judge(ok);
+  }
+  if (act === 'en' || act === 'ar') {
+    view.querySelectorAll('.bad').forEach(x => x.classList.remove('bad'));
+    const first = G.pick;
+    if (!first || first.act === act) {
+      first?.b.classList.remove('on'); b.classList.add('on'); G.pick = {act, a, b}; return;
+    }
+    G.pick = null; first.b.classList.remove('on');
+    if (first.a === a) {
+      [first.b, b].forEach(x => x.classList.add('done'));
+      if (!G.steps[G.i].again) { G.total++; if (!G.missed.has(a)) G.right++; }
+      if (!--G.left) { G.i++; setTimeout(step, 500); }
+    } else { G.missed.add(a); G.missed.add(first.a); b.classList.add('bad'); first.b.classList.add('bad'); }
+  }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'ans') { e.preventDefault(); view.querySelector('[data-do=check]').click(); } });
+home();
+</script>
+</body>
+</html>
